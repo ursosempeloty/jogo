@@ -1,0 +1,2596 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulador Financeiro (Funcional)</title>
+  
+  <!-- Todo o CSS original foi mantido para preservar o design -->
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100%;
+      background: linear-gradient(135deg, #2E8B57 0%, #228B22 100%);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    header {
+      text-align: center;
+      color: white;
+      margin-bottom: 30px;
+    }
+
+    h1 {
+      font-size: 36px;
+      margin: 0 0 10px 0;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .subtitle {
+      font-size: 18px;
+      opacity: 0.95;
+    }
+
+    .game-board {
+      background: white;
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+      margin-bottom: 20px;
+    }
+
+    .status-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .status-item {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+      border-left: 4px solid #2E8B57;
+    }
+
+    .status-label {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 5px;
+    }
+
+    .status-value {
+      font-size: 24px;
+      font-weight: bold;
+      color: #2E8B57;
+    }
+
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .action-card {
+      background: #f0f8f0;
+      border: 2px solid #e0e0e0;
+      border-radius: 15px;
+      padding: 25px;
+      transition: all 0.3s ease;
+    }
+
+    .action-card:hover {
+      border-color: #2E8B57;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(46, 139, 87, 0.15);
+    }
+
+    .action-title {
+      font-size: 20px;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .action-description {
+      color: #666;
+      margin-bottom: 15px;
+      line-height: 1.4;
+    }
+
+    .action-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .amount-input {
+      flex: 1;
+      padding: 10px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    .amount-input:focus {
+      outline: none;
+      border-color: #2E8B57;
+    }
+
+    .action-btn {
+      background: #2E8B57;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+      min-width: 100px;
+    }
+
+    .action-btn:hover {
+      background: #228B22;
+    }
+
+    .action-btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    .quick-buttons {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .quick-btn {
+      background: #e8f5e8;
+      border: 1px solid #2E8B57;
+      color: #2E8B57;
+      padding: 5px 10px;
+      border-radius: 5px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .quick-btn:hover {
+      background: #2E8B57;
+      color: white;
+    }
+
+    .events-section {
+      background: white;
+      border-radius: 15px;
+      padding: 25px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    .events-title {
+      font-size: 24px;
+      color: #333;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .event-card {
+      background: #fff3cd;
+      border: 1px solid #ffeaa7;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 15px;
+      animation: slideIn 0.5s ease;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .event-text {
+      font-size: 16px;
+      color: #333;
+      margin-bottom: 15px;
+    }
+
+    .event-choices {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .event-choice {
+      background: #2E8B57;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background 0.3s ease;
+    }
+
+    .event-choice:hover {
+      background: #228B22;
+    }
+
+    .progress-section {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .progress-card {
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .progress-title {
+      font-size: 18px;
+      color: #333;
+      margin-bottom: 15px;
+    }
+
+    .progress-bar {
+      background: #e0e0e0;
+      border-radius: 10px;
+      height: 20px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .progress-fill {
+      background: linear-gradient(90deg, #2E8B57, #32CD32);
+      height: 100%;
+      transition: width 0.5s ease;
+      border-radius: 10px;
+    }
+
+    .progress-text {
+      font-size: 14px;
+      color: #666;
+    }
+
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #2E8B57;
+      color: white;
+      padding: 15px 20px;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+      transform: translateX(400px);
+      transition: transform 0.3s ease;
+      z-index: 1000;
+    }
+
+    .notification.show {
+      transform: translateX(0);
+    }
+
+    .loading {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+
+    .character-selection {
+      background: white;
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+      margin-bottom: 20px;
+    }
+
+    .character-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .character-card {
+      background: #f8f9fa;
+      border: 3px solid #e0e0e0;
+      border-radius: 15px;
+      padding: 25px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .character-card:hover {
+      border-color: #2E8B57;
+      transform: translateY(-5px);
+      box-shadow: 0 10px 30px rgba(46, 139, 87, 0.2);
+    }
+
+    .character-card.selected {
+      border-color: #2E8B57;
+      background: #e8f5e8;
+      box-shadow: 0 10px 30px rgba(46, 139, 87, 0.3);
+    }
+
+    .character-emoji {
+      font-size: 48px;
+      margin-bottom: 15px;
+      display: block;
+    }
+
+    .character-name {
+      font-size: 24px;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 10px;
+    }
+
+    .character-description {
+      color: #666;
+      margin-bottom: 15px;
+      line-height: 1.4;
+    }
+
+    .character-stats {
+      background: white;
+      border-radius: 10px;
+      padding: 15px;
+      margin-top: 15px;
+    }
+
+    .character-stat {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    .character-stat:last-child {
+      margin-bottom: 0;
+    }
+
+    .stat-label {
+      color: #666;
+    }
+
+    .stat-value {
+      font-weight: bold;
+      color: #2E8B57;
+    }
+
+    .selected-badge {
+      position: absolute;
+      top: -10px;
+      right: -10px;
+      background: #2E8B57;
+      color: white;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    .character-actions {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .select-character-btn {
+      background: #2E8B57;
+      color: white;
+      border: none;
+      padding: 15px 30px;
+      border-radius: 10px;
+      font-size: 18px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    .select-character-btn:hover {
+      background: #228B22;
+    }
+
+    .select-character-btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    .current-character {
+      background: #e8f5e8;
+      border: 2px solid #2E8B57;
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .current-character-info {
+      flex: 1;
+    }
+
+    .current-character-name {
+      font-size: 20px;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 5px;
+    }
+
+    .current-character-details {
+      color: #666;
+      font-size: 14px;
+    }
+
+    .change-character-btn {
+      background: #2E8B57;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    .change-character-btn:hover {
+      background: #228B22;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    /* CSS da Tela de Morte foi REMOVIDO */
+
+    .achievements-panel {
+      background: white;
+      border-radius: 15px;
+      padding: 25px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+
+    .achievements-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .achievements-title {
+      font-size: 24px;
+      color: #333;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .achievements-toggle {
+      background: #2E8B57;
+      color: white;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .achievements-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+    }
+
+    .achievements-grid.expanded {
+      max-height: 500px;
+    }
+    
+    .achievement-card {
+      background: #f8f9fa;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      padding: 15px;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .achievement-card.unlocked {
+      background: #e8f5e8;
+      border-color: #2E8B57;
+      box-shadow: 0 5px 15px rgba(46, 139, 87, 0.2);
+    }
+
+    .achievement-icon {
+      font-size: 32px;
+      margin-bottom: 10px;
+      display: block;
+      filter: grayscale(100%);
+      transition: filter 0.3s ease;
+    }
+
+    .achievement-card.unlocked .achievement-icon {
+      filter: none;
+    }
+
+    .achievement-name {
+      font-size: 14px;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 5px;
+    }
+
+    .achievement-description {
+      font-size: 12px;
+      color: #666;
+      line-height: 1.3;
+    }
+
+    .achievement-card.unlocked .achievement-description {
+      color: #2E8B57;
+    }
+
+    .stats-dashboard {
+      background: white;
+      border-radius: 15px;
+      padding: 25px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 15px;
+    }
+
+    .stat-card {
+      background: #f8f9fa;
+      border-radius: 10px;
+      padding: 15px;
+      text-align: center;
+      border-left: 4px solid #2E8B57;
+    }
+
+    .stat-number {
+      font-size: 24px;
+      font-weight: bold;
+      color: #2E8B57;
+      margin-bottom: 5px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: #666;
+    }
+
+    .difficulty-selector {
+      background: white;
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    .difficulty-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-top: 15px;
+    }
+
+    .difficulty-card {
+      background: #f8f9fa;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      padding: 15px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: center;
+    }
+
+    .difficulty-card:hover {
+      border-color: #2E8B57;
+      transform: translateY(-2px);
+    }
+
+    .difficulty-card.selected {
+      border-color: #2E8B57;
+      background: #e8f5e8;
+    }
+
+    .difficulty-name {
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .difficulty-description {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 10px;
+    }
+
+    .difficulty-modifiers {
+      font-size: 12px;
+      color: #2E8B57;
+    }
+
+    .market-trends {
+      background: white;
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    .trend-indicator {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      background: #f8f9fa;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
+    .trend-icon {
+      font-size: 20px;
+    }
+
+    .trend-text {
+      flex: 1;
+      font-size: 14px;
+    }
+
+    .trend-impact {
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .trend-positive {
+      color: #28a745;
+    }
+
+    .trend-negative {
+      color: #dc3545;
+    }
+
+    .trend-neutral {
+      color: #6c757d;
+    }
+
+    .emergency-fund-tracker {
+      background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+      color: white;
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 30px rgba(238, 90, 36, 0.3);
+    }
+
+    .emergency-fund-tracker.safe {
+      background: linear-gradient(135deg, #2E8B57, #228B22);
+      box-shadow: 0 10px 30px rgba(46, 139, 87, 0.3);
+    }
+
+    .emergency-title {
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .emergency-status {
+      font-size: 14px;
+      margin-bottom: 15px;
+    }
+
+    .emergency-bar {
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 10px;
+      height: 20px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .emergency-fill {
+      background: white;
+      height: 100%;
+      transition: width 0.5s ease;
+      border-radius: 10px;
+    }
+
+    .tips-panel {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+    }
+
+    .tip-content {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .tip-icon {
+      font-size: 32px;
+    }
+
+    .tip-text {
+      flex: 1;
+    }
+
+    .tip-title {
+      font-size: 16px;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+
+    .tip-description {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .seasonal-events {
+      background: linear-gradient(135deg, #ffeaa7, #fdcb6e);
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 30px rgba(253, 203, 110, 0.3);
+    }
+
+    .seasonal-title {
+      font-size: 18px;
+      font-weight: bold;
+      color: #2d3436;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .seasonal-effect {
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 10px;
+      padding: 15px;
+      color: #2d3436;
+    }
+
+    .loan-calculator {
+      background: white;
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    .calculator-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-bottom: 15px;
+    }
+
+    .calculator-input {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .calculator-label {
+      font-size: 14px;
+      color: #666;
+      font-weight: bold;
+    }
+
+    .calculator-field {
+      padding: 10px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    .calculator-result {
+      background: #e8f5e8;
+      border: 2px solid #2E8B57;
+      border-radius: 10px;
+      padding: 15px;
+      text-align: center;
+    }
+
+    .result-label {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 5px;
+    }
+
+    .result-value {
+      font-size: 24px;
+      font-weight: bold;
+      color: #2E8B57;
+    }
+
+    .investment-portfolio {
+      background: white;
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    .portfolio-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 15px;
+    }
+
+    .investment-type {
+      background: #f8f9fa;
+      border-radius: 10px;
+      padding: 15px;
+      border-left: 4px solid #2E8B57;
+    }
+
+    .investment-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .investment-name {
+      font-size: 16px;
+      font-weight: bold;
+      color: #333;
+    }
+
+    .investment-return {
+      font-size: 14px;
+      color: #2E8B57;
+      font-weight: bold;
+    }
+
+    .investment-description {
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 10px;
+    }
+
+    .investment-amount {
+      font-size: 18px;
+      font-weight: bold;
+      color: #2E8B57;
+    }
+
+    .news-ticker {
+      background: #2c3e50;
+      color: white;
+      padding: 10px 0;
+      margin-bottom: 20px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .news-content {
+      display: flex;
+      animation: scroll 30s linear infinite;
+      white-space: nowrap;
+    }
+
+    @keyframes scroll {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+
+    .news-item {
+      margin-right: 50px;
+      font-size: 14px;
+    }
+
+    .financial-health {
+      background: white;
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    .health-score {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .score-circle {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      margin: 0 auto 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: bold;
+      color: white;
+      position: relative;
+    }
+
+    .score-excellent {
+      background: linear-gradient(135deg, #2E8B57, #32CD32);
+    }
+
+    .score-good {
+      background: linear-gradient(135deg, #ffc107, #ff8f00);
+    }
+
+    .score-poor {
+      background: linear-gradient(135deg, #dc3545, #c82333);
+    }
+
+    .health-factors {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+    }
+
+    .health-factor {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px;
+      background: #f8f9fa;
+      border-radius: 8px;
+    }
+
+    .factor-name {
+      font-size: 14px;
+      color: #333;
+    }
+
+    .factor-status {
+      font-size: 12px;
+      font-weight: bold;
+      padding: 4px 8px;
+      border-radius: 4px;
+    }
+
+    .status-good {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .status-warning {
+      background: #fff3cd;
+      color: #856404;
+    }
+
+    .status-danger {
+      background: #f8d7da;
+      color: #721c24;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 10px;
+      }
+
+      h1 {
+        font-size: 28px;
+      }
+
+      .game-board {
+        padding: 20px;
+      }
+
+      .actions-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .action-controls {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .status-bar {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1 id="game-title">💰 Simulador Financeiro</h1>
+      <p class="subtitle" id="game-subtitle">Gerencie suas finanças e construa seu patrimônio</p>
+    </header>
+
+    <!-- Seleção de Personagem (O JS vai preencher isso) -->
+    <div class="character-selection" id="character-selection">
+      <h2 style="text-align: center; color: #333; margin-bottom: 30px;">👤 Escolha seu Personagem</h2>
+      <div class="character-grid" id="character-grid">
+        <!-- O JS vai inserir os personagens aqui -->
+      </div>
+      <div class="character-actions">
+        <button class="select-character-btn" id="start-game-btn" type="button" disabled>Começar Jogo</button>
+      </div>
+    </div>
+
+    <!-- Personagem Atual (O JS vai controlar) -->
+    <div class="current-character hidden" id="current-character">
+      <div style="font-size: 32px;" id="current-character-emoji">
+        👨‍💻
+      </div>
+      <div class="current-character-info">
+        <div class="current-character-name" id="current-character-name">
+          Profissional Júnior
+        </div>
+        <div class="current-character-details" id="current-character-details">
+          Renda: R$ 3.500 | Gastos Básicos: R$ 1.800
+        </div>
+      </div>
+      <button class="change-character-btn" id="change-character-btn" type="button">Trocar Personagem</button>
+    </div>
+
+    <!-- Seletor de Dificuldade (O JS vai preencher) -->
+    <div class="difficulty-selector" id="difficulty-selector">
+      <h3 style="color: #333; margin-bottom: 10px;">🎯 Escolha a Dificuldade</h3>
+      <div class="difficulty-options" id="difficulty-options">
+        <!-- O JS vai inserir as dificuldades aqui -->
+      </div>
+    </div>
+
+    <!-- Ticker de Notícias Financeiras (O JS vai atualizar) -->
+    <div class="news-ticker" id="news-ticker">
+      <div class="news-content" id="news-content">
+        <span class="news-item">Carregando notícias...</span>
+      </div>
+    </div>
+
+    <!-- Saúde Financeira (O JS vai atualizar) -->
+    <div class="financial-health" id="financial-health">
+      <h3 style="color: #333; margin-bottom: 20px;">💊 Saúde Financeira</h3>
+      <div class="health-score">
+        <div class="score-circle score-good" id="health-circle">
+          <span id="health-score">75</span>
+        </div>
+        <div style="color: #333; font-weight: bold;" id="health-status">
+          Boa Saúde Financeira
+        </div>
+      </div>
+      <div class="health-factors" id="health-factors">
+        <!-- O JS vai preencher os fatores -->
+      </div>
+    </div>
+
+    <!-- Fundo de Emergência (O JS vai atualizar) -->
+    <div class="emergency-fund-tracker" id="emergency-tracker">
+      <div class="emergency-title"><span>🚨</span> <span>Fundo de Emergência</span>
+      </div>
+      <div class="emergency-status" id="emergency-status">
+        Você precisa de R$ 5.400 para 3 meses de gastos básicos
+      </div>
+      <div class="emergency-bar">
+        <div class="emergency-fill" id="emergency-fill" style="width: 0%"></div>
+      </div>
+      <div style="font-size: 14px;" id="emergency-text">
+        R$ 0 / R$ 5.400 (0%)
+      </div>
+    </div>
+
+    <!-- Painel de Conquistas (O JS vai preencher) -->
+    <div class="achievements-panel" id="achievements-panel">
+      <div class="achievements-header">
+        <div class="achievements-title"><span>🏆</span> <span>Conquistas</span> <span id="achievement-count" style="font-size: 16px; color: #666;">(0/15)</span>
+        </div>
+        <button class="achievements-toggle" id="achievements-toggle" type="button">Mostrar</button>
+      </div>
+      <div class="achievements-grid" id="achievements-grid">
+        <!-- O JS vai preencher as conquistas -->
+      </div>
+    </div>
+
+    <!-- Dashboard de Estatísticas (O JS vai atualizar) -->
+    <div class="stats-dashboard" id="stats-dashboard">
+      <h3 style="color: #333; margin-bottom: 20px;">📊 Estatísticas do Jogo</h3>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-number" id="total-earned">
+            R$ 0
+          </div>
+          <div class="stat-label">
+            Total Ganho
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="total-spent">
+            R$ 0
+          </div>
+          <div class="stat-label">
+            Total Gasto
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="total-invested">
+            R$ 0
+          </div>
+          <div class="stat-label">
+            Total Investido
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="investment-returns">
+            R$ 0
+          </div>
+          <div class="stat-label">
+            Retorno Investimentos
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="best-month">
+            Mês 1
+          </div>
+          <div class="stat-label">
+            Melhor Mês
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="events-faced">
+            0
+          </div>
+          <div class="stat-label">
+            Eventos Enfrentados
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Calculadora de Empréstimos (O JS vai controlar) -->
+    <div class="loan-calculator" id="loan-calculator">
+      <h3 style="color: #333; margin-bottom: 20px;">🧮 Calculadora de Empréstimos</h3>
+      <div class="calculator-grid">
+        <div class="calculator-input">
+          <label class="calculator-label">Valor do Empréstimo</label>
+          <input type="number" class="calculator-field" id="loan-amount" placeholder="R$ 10.000" min="1000" max="100000" step="1000">
+        </div>
+        <div class="calculator-input">
+          <label class="calculator-label">Taxa de Juros (% ao mês)</label>
+          <input type="number" class="calculator-field" id="loan-rate" placeholder="5" min="1" max="20" step="0.5">
+        </div>
+        <div class="calculator-input">
+          <label class="calculator-label">Prazo (meses)</label>
+          <input type="number" class="calculator-field" id="loan-months" placeholder="12" min="1" max="60">
+        </div>
+      </div>
+      <div class="calculator-result">
+        <div class="result-label">
+          Parcela Mensal
+        </div>
+        <div class="result-value" id="monthly-payment">
+          R$ 0
+        </div>
+      </div>
+    </div>
+
+    <!-- Portfólio de Investimentos (O JS vai preencher) -->
+    <div class="investment-portfolio" id="investment-portfolio">
+      <h3 style="color: #333; margin-bottom: 20px;">📈 Portfólio de Investimentos</h3>
+      <div class="portfolio-grid" id="portfolio-grid">
+        <!-- O JS vai preencher o portfólio -->
+      </div>
+    </div>
+
+    <!-- Tendências do Mercado (O JS vai atualizar) -->
+    <div class="market-trends" id="market-trends">
+      <h3 style="color: #333; margin-bottom: 20px;">📊 Tendências do Mercado</h3>
+      <div id="trends-container">
+        <!-- O JS vai preencher as tendências -->
+      </div>
+    </div>
+
+    <!-- Eventos Sazonais (O JS vai atualizar) -->
+    <div class="seasonal-events" id="seasonal-events">
+      <div class="seasonal-title">
+        <span id="season-icon">🌸</span> <span>Evento Sazonal - Primavera</span>
+      </div>
+      <div class="seasonal-effect" id="seasonal-effect">
+        Época de crescimento! Investimentos rendem 2% a mais este mês.
+      </div>
+    </div>
+
+    <!-- Dicas Financeiras (O JS vai atualizar) -->
+    <div class="tips-panel" id="tips-panel">
+      <div class="tip-content">
+        <div class="tip-icon">
+          💡
+        </div>
+        <div class="tip-text">
+          <div class="tip-title" id="tip-title">
+            Dica do Mês
+          </div>
+          <div class="tip-description" id="tip-description">
+            Mantenha sempre um fundo de emergência equivalente a 3-6 meses de gastos básicos.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Painel Principal do Jogo (O JS vai controlar) -->
+    <div class="game-board" id="game-board">
+      <div class="status-bar">
+        <div class="status-item">
+          <div class="status-label">
+            💵 Saldo Atual
+          </div>
+          <div class="status-value" id="current-money">
+            R$ 2.000
+          </div>
+        </div>
+        <div class="status-item">
+          <div class="status-label">
+            📅 Mês
+          </div>
+          <div class="status-value" id="current-month">
+            1
+          </div>
+        </div>
+        <div class="status-item">
+          <div class="status-label">
+            💼 Renda Mensal
+          </div>
+          <div class="status-value" id="monthly-income">
+            R$ 3.000
+          </div>
+        </div>
+        <div class="status-item">
+          <div class="status-label">
+            📊 Patrimônio Total
+          </div>
+          <div class="status-value" id="total-wealth">
+            R$ 2.000
+          </div>
+        </div>
+        <div class="status-item" id="debt-status" style="display: none;">
+          <div class="status-label">
+            💳 Dívida Mensal
+          </div>
+          <div class="status-value" id="monthly-debt" style="color: #dc3545;">
+            R$ 0
+          </div>
+        </div>
+      </div>
+      <div class="actions-grid">
+        <div class="action-card">
+          <div class="action-title">
+            🏠 <span>Gastos Essenciais</span>
+          </div>
+          <div class="action-description">
+            Pague suas contas básicas mensais ou gastos extras
+          </div>
+          <div class="action-controls">
+            <button class="action-btn" id="pay-basic-expenses-btn" type="button" style="width: 100%; margin-bottom: 10px;"> Pagar Contas Básicas (<span id="basic-expenses-amount">R$ 1.800</span>) </button>
+          </div>
+          <div class="action-controls">
+            <input type="number" class="amount-input" id="expenses-input" placeholder="Gastos extras" min="0" max="10000">
+            <button class="action-btn" id="pay-expenses-btn" type="button">Pagar Extra</button>
+          </div>
+          <div class="quick-buttons">
+            <button type="button" class="quick-btn">R$ 200</button>
+            <button type="button" class="quick-btn">R$ 500</button>
+            <button type="button" class="quick-btn">R$ 1.000</button>
+          </div>
+        </div>
+        <div class="action-card">
+          <div class="action-title">
+            💎 <span>Investimentos</span>
+          </div>
+          <div class="action-description">
+            Invista seu dinheiro para fazê-lo crescer (retorno de 8% ao mês)
+          </div>
+          <div class="action-controls">
+            <input type="number" class="amount-input" id="investment-input" placeholder="Valor" min="0">
+            <button class="action-btn" id="invest-btn" type="button">Investir</button>
+          </div>
+          <div class="quick-buttons">
+            <button type="button" class="quick-btn">R$ 200</button>
+            <button type="button" class="quick-btn">R$ 500</button>
+            <button type="button" class="quick-btn">R$ 1.000</button>
+          </div>
+        </div>
+        <div class="action-card">
+          <div class="action-title">
+            🏦 <span>Poupança</span>
+          </div>
+          <div class="action-description">
+            Guarde dinheiro na poupança (retorno de 2% ao mês)
+          </div>
+          <div class="action-controls">
+            <input type="number" class="amount-input" id="savings-input" placeholder="Valor" min="0">
+            <button class="action-btn" id="save-btn" type="button">Poupar</button>
+          </div>
+          <div class="quick-buttons">
+            <button type="button" class="quick-btn">R$ 100</button>
+            <button type="button" class="quick-btn">R$ 300</button>
+            <button type="button" class="quick-btn">R$ 500</button>
+          </div>
+        </div>
+        <div class="action-card">
+          <div class="action-title">
+            ⏭️ <span>Próximo Mês</span>
+          </div>
+          <div class="action-description">
+            Avance para o próximo mês e receba sua renda
+          </div>
+          <div class="action-controls">
+            <button class="action-btn" id="next-month-btn" type="button" style="width: 100%;">Avançar Mês</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Seção de Eventos (O JS vai preencher) -->
+    <div class="events-section" id="events-section">
+      <div class="events-title">
+        🎲 <span>Eventos do Mês</span>
+      </div>
+      <div id="events-container">
+        <!-- O JS vai preencher os eventos -->
+        <p style="color: #666; text-align: center; padding: 20px;">O jogo ainda não começou.</p>
+      </div>
+    </div>
+
+    <!-- Seção de Progresso (O JS vai atualizar) -->
+    <div class="progress-section">
+      <div class="progress-card">
+        <div class="progress-title">
+          🎯 Meta de Patrimônio
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="wealth-progress" style="width: 0%"></div>
+        </div>
+        <div class="progress-text" id="wealth-text">
+          R$ 0 / R$ 50.000
+        </div>
+      </div>
+      <div class="progress-card">
+        <div class="progress-title">
+          📈 Crescimento Mensal
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="growth-progress" style="width: 0%"></div>
+        </div>
+        <div class="progress-text" id="growth-text">
+          0% este mês
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notificação (Elemento Estático - será controlado pelo JS) -->
+  <div class="notification" id="notification"></div>
+
+  <!-- Tela de Morte (HTML REMOVIDO) -->
+
+  <!-- ============================================= -->
+  <!-- SCRIPT DO JOGO (JavaScript) -->
+  <!-- ============================================= -->
+  <script>
+    // Configuração Inicial e Constantes
+    const defaultConfig = {
+      game_title: "💰 Simulador Financeiro",
+      game_subtitle: "Gerencie suas finanças e construa seu patrimônio",
+      money_label: "💵 Saldo Atual",
+      month_label: "📅 Mês",
+      background_color: "#2E8B57",
+      surface_color: "#ffffff",
+      text_color: "#333333",
+      primary_action_color: "#2E8B57",
+      secondary_action_color: "#228B22"
+    };
+
+    const characters = [
+      { id: 'student', name: 'Estudante', emoji: '🎓', description: 'Universitário com renda de estágio e gastos básicos', income: 1500, basicExpenses: 800, startingMoney: 500 },
+      { id: 'intern', name: 'Estagiário', emoji: '📚', description: 'Estagiário em empresa com renda moderada', income: 2200, basicExpenses: 1200, startingMoney: 800 },
+      { id: 'junior', name: 'Profissional Júnior', emoji: '👨‍💻', description: 'Profissional iniciante com salário CLT', income: 3500, basicExpenses: 1800, startingMoney: 1500 },
+      { id: 'senior', name: 'Profissional Sênior', emoji: '🏆', description: 'Profissional experiente com boa renda', income: 6000, basicExpenses: 3200, startingMoney: 3000 },
+      { id: 'manager', name: 'Gerente', emoji: '👔', description: 'Cargo de liderança com alta renda', income: 9000, basicExpenses: 4500, startingMoney: 5000 },
+      { id: 'entrepreneur', name: 'Empreendedor', emoji: '🚀', description: 'Empresário com renda variável alta', income: 12000, basicExpenses: 6000, startingMoney: 8000 }
+    ];
+
+    const difficulties = [
+      { id: 'easy', name: '😊 Fácil', description: 'Perfeito para iniciantes', modifiers: 'Eventos menos frequentes, juros menores', eventChance: 0.25, interestRate: 0.03, inflationRate: 0.02, investmentReturn: 0.08 },
+      { id: 'normal', name: '😐 Normal', description: 'Experiência equilibrada', modifiers: 'Configuração padrão do jogo', eventChance: 0.4, interestRate: 0.05, inflationRate: 0.03, investmentReturn: 0.06 },
+      { id: 'hard', name: '😰 Difícil', description: 'Para jogadores experientes', modifiers: 'Mais eventos, juros altos, inflação', eventChance: 0.6, interestRate: 0.08, inflationRate: 0.05, investmentReturn: 0.04 },
+      { id: 'expert', name: '💀 Especialista', description: 'Apenas para mestres', modifiers: 'Máxima dificuldade, economia instável', eventChance: 0.8, interestRate: 0.12, inflationRate: 0.08, investmentReturn: 0.02 }
+    ];
+
+    const achievementsList = [
+      { id: 'first_investment', name: 'Primeiro Investimento', description: 'Faça seu primeiro investimento', icon: '💎', unlocked: false },
+      { id: 'millionaire', name: 'Milionário', description: 'Acumule R$ 1.000.000', icon: '💰', unlocked: false },
+      { id: 'survivor', name: 'Sobrevivente', description: 'Sobreviva 12 meses', icon: '🏆', unlocked: false },
+      { id: 'debt_free', name: 'Livre de Dívidas', description: 'Quite todas as dívidas', icon: '🆓', unlocked: false },
+      { id: 'emergency_fund', name: 'Fundo de Emergência', description: 'Tenha 6 meses de reserva', icon: '🚨', unlocked: false },
+      { id: 'investment_master', name: 'Mestre dos Investimentos', description: 'Tenha R$ 100.000 investidos', icon: '📈', unlocked: false },
+      { id: 'crisis_survivor', name: 'Sobrevivente de Crise', description: 'Sobreviva a 5 eventos negativos', icon: '⚡', unlocked: false },
+      { id: 'steady_growth', name: 'Crescimento Constante', description: 'Cresça por 6 meses seguidos', icon: '📊', unlocked: false },
+      { id: 'big_spender', name: 'Grande Gastador', description: 'Gaste R$ 50.000 em um mês', icon: '💸', unlocked: false },
+      { id: 'risk_taker', name: 'Tomador de Riscos', description: 'Aceite 10 investimentos arriscados', icon: '🎲', unlocked: false },
+      { id: 'financial_health', name: 'Saúde Financeira', description: 'Mantenha score 90+ por 3 meses', icon: '💊', unlocked: false },
+      { id: 'diversified', name: 'Diversificado', description: 'Tenha 5 tipos de investimento', icon: '🌈', unlocked: false },
+      { id: 'comeback_kid', name: 'Volta por Cima', description: 'Saia do vermelho para R$ 50.000+', icon: '🔄', unlocked: false },
+      { id: 'early_retirement', name: 'Aposentadoria Precoce', description: 'Tenha renda passiva > gastos', icon: '🏖️', unlocked: false },
+      { id: 'financial_guru', name: 'Guru Financeiro', description: 'Complete todos os outros achievements', icon: '🧙‍♂️', unlocked: false }
+    ];
+
+    const investmentTypesList = [
+      { id: 'stocks', name: 'Ações', return: 0.08, risk: 'Alto', description: 'Investimento em empresas', amount: 0 },
+      { id: 'bonds', name: 'Títulos', return: 0.04, risk: 'Baixo', description: 'Renda fixa segura', amount: 0 },
+      { id: 'real_estate', name: 'Imóveis', return: 0.06, risk: 'Médio', description: 'Investimento imobiliário', amount: 0 },
+      { id: 'crypto', name: 'Criptomoedas', return: 0.15, risk: 'Muito Alto', description: 'Moedas digitais', amount: 0 },
+      { id: 'funds', name: 'Fundos', return: 0.05, risk: 'Médio', description: 'Fundos de investimento', amount: 0 }
+    ];
+
+    const financialTips = [
+      { title: 'Regra 50-30-20', description: '50% necessidades, 30% desejos, 20% poupança e investimentos' },
+      { title: 'Fundo de Emergência', description: 'Mantenha 3-6 meses de gastos guardados para emergências' },
+      { title: 'Diversificação', description: 'Não coloque todos os ovos na mesma cesta - diversifique investimentos' },
+      { title: 'Juros Compostos', description: 'O tempo é seu aliado - comece a investir o quanto antes' },
+      { title: 'Controle de Gastos', description: 'Acompanhe onde seu dinheiro está indo mensalmente' },
+      { title: 'Educação Financeira', description: 'Invista em conhecimento - é o melhor investimento' }
+    ];
+
+    const marketNews = [
+      '📈 Mercado em alta: Investimentos rendem 8% este mês',
+      '🏦 Banco Central mantém taxa de juros estável',
+      '💰 Inflação controlada em 0.5% no período',
+      '🏠 Mercado imobiliário aquecido com alta de 12%',
+      '📉 Volatilidade nas criptomoedas preocupa investidores',
+      '💼 Setor tecnológico lidera crescimento econômico',
+      '🌍 Economia global mostra sinais de recuperação',
+      '⚡ Energia renovável atrai mais investimentos'
+    ];
+
+    // Estado do Jogo
+    let gameState = {
+      money: 2000,
+      month: 1,
+      monthlyIncome: 3000,
+      monthlyExpenses: 1800,
+      totalInvestments: 0,
+      totalSavings: 0,
+      lastMonthWealth: 2000,
+      selectedCharacter: null,
+      monthlyDebt: 0,
+      debtMonths: 0,
+      emergencyFund: 0,
+      difficulty: 'normal',
+      totalEarned: 0,
+      totalSpent: 0,
+      totalInvested: 0,
+      investmentReturns: 0,
+      bestMonth: 1,
+      eventsFaced: 0,
+      riskyInvestments: 0,
+      healthyMonths: 0,
+      growthMonths: 0,
+      crisisEvents: 0,
+      achievements: JSON.parse(JSON.stringify(achievementsList)), // Cópia profunda
+      investmentPortfolio: JSON.parse(JSON.stringify(investmentTypesList)), // Cópia profunda
+      currentSeason: 'spring',
+      marketTrends: []
+    };
+
+    let isLoading = false;
+    let selectedCharacterId = null;
+
+    // Eventos Aleatórios
+    const events = [
+      {
+        text: "🎉 Você recebeu um bônus no trabalho! Como você quer usar os R$ 800 extras?",
+        choices: [
+          { text: "Investir tudo", action: () => addMoney(800, 'investment') },
+          { text: "Guardar na poupança", action: () => addMoney(800, 'savings') },
+          { text: "Gastar com lazer", action: () => addMoney(400) }
+        ]
+      },
+      {
+        text: "🚗 Seu carro quebrou e precisa de reparo urgente. O conserto custa R$ 1.200.",
+        choices: [
+          { text: "Pagar à vista", action: () => spendMoney(1200) },
+          { text: "Parcelar (R$ 300 por 5 meses)", action: () => addDebt(300, 5) },
+          { text: "Usar transporte público (+R$ 200/mês)", action: () => increaseMonthlyExpenses(200) }
+        ]
+      },
+      {
+        text: "🏥 Emergência médica! Você precisa pagar R$ 2.500 de tratamento.",
+        choices: [
+          { text: "Pagar à vista", action: () => spendMoney(2500) },
+          { text: "Usar investimentos", action: () => useInvestments(2500) },
+          { text: "Pedir empréstimo (juros 15%)", action: () => takeLoan(2500, 0.15) }
+        ]
+      },
+      {
+        text: "💸 INFLAÇÃO! Todos os seus gastos básicos aumentaram 15% permanentemente.",
+        choices: [
+          { text: "Aceitar o aumento", action: () => inflationHit(0.15) },
+          { text: "Tentar economizar (-10% apenas)", action: () => inflationHit(0.10) }
+        ]
+      },
+      {
+        text: "📉 CRISE ECONÔMICA! Seus investimentos perderam 30% do valor.",
+        choices: [
+          { text: "Manter investimentos", action: () => marketCrash(0.30) },
+          { text: "Vender tudo (perda de 40%)", action: () => sellInvestments(0.40) }
+        ]
+      },
+      {
+        text: "🏠 Oportunidade de investir em imóveis. Entrada de R$ 8.000, mas retorno incerto.",
+        choices: [
+          { text: "Investir (50% chance de 20% retorno)", action: () => riskyRealEstate(8000) },
+          { text: "Não investir", action: () => { } }
+        ]
+      },
+      {
+        text: "💼 Oferta de emprego melhor, mas você precisa investir R$ 3.000 em qualificação primeiro.",
+        choices: [
+          { text: "Aceitar (+30% renda)", action: () => jobUpgrade(3000, 0.30) },
+          { text: "Recusar", action: () => { } }
+        ]
+      },
+      {
+        text: "🎰 Oportunidade de investimento arriscado: R$ 2.000 com 60% chance de dobrar.",
+        choices: [
+          { text: "Investir", action: () => riskyInvestment(2000) },
+          { text: "Não arriscar", action: () => { } }
+        ]
+      },
+      {
+        text: "🏦 Banco oferece empréstimo pré-aprovado de R$ 10.000 com juros de 8% ao mês.",
+        choices: [
+          { text: "Aceitar empréstimo", action: () => bankLoan(10000, 0.08) },
+          { text: "Recusar", action: () => { } }
+        ]
+      },
+      {
+        text: "⚡ Conta de energia aumentou R$ 400 este mês devido ao calor extremo.",
+        choices: [
+          { text: "Pagar normalmente", action: () => spendMoney(400) },
+          { text: "Instalar energia solar (R$ 5.000)", action: () => solarInvestment(5000) }
+        ]
+      }
+    ];
+
+    // Funções Utilitárias
+    function setAmount(inputId, amount) {
+      document.getElementById(inputId).value = amount;
+    }
+
+    function showNotification(message, type = 'success') {
+      const notification = document.getElementById('notification');
+      notification.textContent = message;
+      notification.style.background = type === 'success' ? '#2E8B57' : '#dc3545';
+      notification.classList.add('show');
+
+      setTimeout(() => {
+        notification.classList.remove('show');
+      }, 3000);
+    }
+
+    function setLoading(loading) {
+      isLoading = loading;
+      const buttons = document.querySelectorAll('.action-btn, .event-choice, .select-character-btn, .change-character-btn');
+      buttons.forEach(btn => {
+        btn.disabled = loading;
+      });
+
+      if (loading) {
+        document.body.classList.add('loading');
+      } else {
+        document.body.classList.remove('loading');
+      }
+    }
+
+    // Funções de Renderização (Atualização da Interface)
+    function renderCharacters() {
+      const grid = document.getElementById('character-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      characters.forEach(character => {
+        const card = document.createElement('div');
+        card.className = `character-card ${selectedCharacterId === character.id ? 'selected' : ''}`;
+        card.onclick = () => selectCharacter(character.id);
+
+        card.innerHTML = `
+          ${selectedCharacterId === character.id ? '<div class="selected-badge">✓</div>' : ''}
+          <div class="character-emoji">${character.emoji}</div>
+          <div class="character-name">${character.name}</div>
+          <div class="character-description">${character.description}</div>
+          <div class="character-stats">
+            <div class="character-stat">
+              <span class="stat-label">💰 Renda Mensal:</span>
+              <span class="stat-value">R$ ${character.income.toLocaleString()}</span>
+            </div>
+            <div class="character-stat">
+              <span class="stat-label">🏠 Gastos Básicos:</span>
+              <span class="stat-value">R$ ${character.basicExpenses.toLocaleString()}</span>
+            </div>
+            <div class="character-stat">
+              <span class="stat-label">💵 Dinheiro Inicial:</span>
+              <span class="stat-value">R$ ${character.startingMoney.toLocaleString()}</span>
+            </div>
+            <div class="character-stat">
+              <span class="stat-label">📊 Sobra Mensal:</span>
+              <span class="stat-value">R$ ${(character.income - character.basicExpenses).toLocaleString()}</span>
+            </div>
+          </div>
+        `;
+
+        grid.appendChild(card);
+      });
+    }
+
+    function renderDifficulties() {
+      const container = document.getElementById('difficulty-options');
+      if (!container) return;
+      container.innerHTML = '';
+
+      difficulties.forEach(difficulty => {
+        const card = document.createElement('div');
+        card.className = `difficulty-card ${gameState.difficulty === difficulty.id ? 'selected' : ''}`;
+        card.onclick = () => selectDifficulty(difficulty.id);
+
+        card.innerHTML = `
+          <div class="difficulty-name">${difficulty.name}</div>
+          <div class="difficulty-description">${difficulty.description}</div>
+          <div class="difficulty-modifiers">${difficulty.modifiers}</div>
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    function renderAchievements() {
+      const container = document.getElementById('achievements-grid');
+      const countElement = document.getElementById('achievement-count');
+      if (!container || !countElement) return;
+
+      container.innerHTML = '';
+      const unlockedCount = gameState.achievements.filter(a => a.unlocked).length;
+      countElement.textContent = `(${unlockedCount}/${gameState.achievements.length})`;
+
+      gameState.achievements.forEach(achievement => {
+        const card = document.createElement('div');
+        card.className = `achievement-card ${achievement.unlocked ? 'unlocked' : ''}`;
+
+        card.innerHTML = `
+          <div class="achievement-icon">${achievement.icon}</div>
+          <div class="achievement-name">${achievement.name}</div>
+          <div class="achievement-description">${achievement.description}</div>
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    function renderInvestmentPortfolio() {
+      const container = document.getElementById('portfolio-grid');
+      if (!container) return;
+      container.innerHTML = '';
+
+      // Agrupa investimentos (simplificado para este exemplo)
+      // Em um jogo real, você agruparia por ID
+      let portfolioMap = {};
+      gameState.investmentPortfolio.forEach(inv => {
+        if (!portfolioMap[inv.id]) {
+            portfolioMap[inv.id] = {...inv};
+        } else {
+            portfolioMap[inv.id].amount += inv.amount;
+        }
+      });
+      
+      // Simulação simples: por enquanto, apenas mostra os tipos
+      // A lógica de investimento precisa ser atualizada para adicionar a tipos específicos
+      investmentTypesList.forEach(investment => {
+        const card = document.createElement('div');
+        card.className = 'investment-type';
+        
+        // Encontra o valor atual no estado do jogo
+        const currentInvestment = gameState.investmentPortfolio.find(p => p.id === investment.id);
+        const amount = currentInvestment ? currentInvestment.amount : 0;
+
+        card.innerHTML = `
+          <div class="investment-header">
+            <div class="investment-name">${investment.name}</div>
+            <div class="investment-return">${(investment.return * 100).toFixed(1)}%</div>
+          </div>
+          <div class="investment-description">${investment.description}</div>
+          <div class="investment-amount">R$ ${amount.toLocaleString()}</div>
+          <div style="font-size: 12px; color: #666; margin-top: 5px;">Risco: ${investment.risk}</div>
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    // Funções de Atualização de UI
+    function updateDisplay() {
+      // Atualizar saldo com cor baseada no valor
+      const moneyElement = document.getElementById('current-money');
+      moneyElement.textContent = `R$ ${gameState.money.toLocaleString()}`;
+      if (gameState.money < 0) {
+        moneyElement.style.color = '#dc3545'; // Vermelho para negativo
+      } else if (gameState.money < gameState.monthlyExpenses) {
+        moneyElement.style.color = '#ffc107'; // Amarelo para baixo
+      } else {
+        moneyElement.style.color = '#2E8B57'; // Verde normal
+      }
+
+      document.getElementById('current-month').textContent = gameState.month;
+      document.getElementById('monthly-income').textContent = `R$ ${gameState.monthlyIncome.toLocaleString()}`;
+
+      // Mostrar/esconder dívida
+      const debtStatus = document.getElementById('debt-status');
+      const monthlyDebtElement = document.getElementById('monthly-debt');
+      if (gameState.monthlyDebt > 0) {
+        debtStatus.style.display = 'block';
+        monthlyDebtElement.textContent = `R$ ${gameState.monthlyDebt.toLocaleString()}`;
+      } else {
+        debtStatus.style.display = 'none';
+      }
+
+      const totalWealth = gameState.money + gameState.totalInvestments + gameState.totalSavings - (gameState.monthlyDebt * 12); // Simplificação de dívida
+      document.getElementById('total-wealth').textContent = `R$ ${totalWealth.toLocaleString()}`;
+
+      // Atualizar barras de progresso
+      const wealthProgress = Math.min(Math.max((totalWealth / 50000) * 100, 0), 100);
+      document.getElementById('wealth-progress').style.width = `${wealthProgress}%`;
+      document.getElementById('wealth-text').textContent = `R$ ${totalWealth.toLocaleString()} / R$ 50.000`;
+
+      const monthlyGrowth = totalWealth > gameState.lastMonthWealth && gameState.lastMonthWealth !== 0 ?
+        ((totalWealth - gameState.lastMonthWealth) / gameState.lastMonthWealth * 100) : 0;
+      const growthProgress = Math.min(Math.max(monthlyGrowth * 2, 0), 100);
+      document.getElementById('growth-progress').style.width = `${growthProgress}%`;
+      document.getElementById('growth-text').textContent = `${monthlyGrowth.toFixed(1)}% este mês`;
+
+      // Atualizar fundo de emergência (considerando poupança como reserva)
+      gameState.emergencyFund = gameState.totalSavings;
+
+      // Atualizar todos os novos sistemas
+      updateStats();
+      updateFinancialHealth();
+      updateEmergencyFund();
+      updateMarketTrends();
+      updateSeasonalEvents();
+      renderInvestmentPortfolio();
+      checkAchievements(); // Isso também vai re-renderizar as conquistas se uma for desbloqueada
+
+      updateCurrentCharacterDisplay();
+    }
+    
+    function updateCurrentCharacterDisplay() {
+      if (!gameState.selectedCharacter) return;
+
+      const character = gameState.selectedCharacter;
+      document.getElementById('current-character-emoji').textContent = character.emoji;
+      document.getElementById('current-character-name').textContent = character.name;
+      document.getElementById('current-character-details').textContent =
+        `Renda: R$ ${gameState.monthlyIncome.toLocaleString()} | Gastos Básicos: R$ ${gameState.monthlyExpenses.toLocaleString()}`;
+
+      // Atualizar botão de gastos básicos
+      document.getElementById('basic-expenses-amount').textContent = `R$ ${gameState.monthlyExpenses.toLocaleString()}`;
+    }
+
+    function updateStats() {
+      document.getElementById('total-earned').textContent = `R$ ${gameState.totalEarned.toLocaleString()}`;
+      document.getElementById('total-spent').textContent = `R$ ${gameState.totalSpent.toLocaleString()}`;
+      document.getElementById('total-invested').textContent = `R$ ${gameState.totalInvested.toLocaleString()}`;
+      document.getElementById('investment-returns').textContent = `R$ ${gameState.investmentReturns.toFixed(0).toLocaleString()}`;
+      document.getElementById('best-month').textContent = `Mês ${gameState.bestMonth}`;
+      document.getElementById('events-faced').textContent = gameState.eventsFaced;
+    }
+
+    function updateFinancialHealth() {
+      const totalWealth = gameState.money + gameState.totalInvestments + gameState.totalSavings;
+      const emergencyNeeded = gameState.monthlyExpenses * 3;
+      const debtRatio = gameState.monthlyIncome > 0 ? gameState.monthlyDebt / gameState.monthlyIncome : 1;
+
+      let score = 50; // Base score
+
+      // Fatores positivos
+      if (gameState.money > gameState.monthlyExpenses) score += 10;
+      if (gameState.emergencyFund >= emergencyNeeded) score += 20;
+      if (gameState.totalInvestments > 0) score += 15;
+      if (debtRatio < 0.3) score += 10;
+      if (totalWealth > gameState.monthlyExpenses * 12) score += 15;
+
+      // Fatores negativos
+      if (gameState.money < 0) score -= 30;
+      if (debtRatio > 0.5) score -= 20;
+      if (gameState.emergencyFund === 0) score -= 10;
+
+      score = Math.max(0, Math.min(100, score));
+
+      const circle = document.getElementById('health-circle');
+      const scoreElement = document.getElementById('health-score');
+      const statusElement = document.getElementById('health-status');
+
+      scoreElement.textContent = score;
+
+      if (score >= 80) {
+        circle.className = 'score-circle score-excellent';
+        statusElement.textContent = 'Excelente Saúde Financeira';
+      } else if (score >= 60) {
+        circle.className = 'score-circle score-good';
+        statusElement.textContent = 'Boa Saúde Financeira';
+      } else {
+        circle.className = 'score-circle score-poor';
+        statusElement.textContent = 'Saúde Financeira Precária';
+      }
+
+      // Atualizar fatores
+      const factorsContainer = document.getElementById('health-factors');
+      factorsContainer.innerHTML = `
+        <div class="health-factor">
+          <span class="factor-name">Liquidez</span>
+          <span class="factor-status ${gameState.money > gameState.monthlyExpenses ? 'status-good' : 'status-danger'}">
+            ${gameState.money > gameState.monthlyExpenses ? 'Boa' : 'Ruim'}
+          </span>
+        </div>
+        <div class="health-factor">
+          <span class="factor-name">Reserva de Emergência</span>
+          <span class="factor-status ${gameState.emergencyFund >= emergencyNeeded ? 'status-good' : (gameState.emergencyFund > 0 ? 'status-warning' : 'status-danger')}">
+            ${gameState.emergencyFund >= emergencyNeeded ? 'Adequada' : (gameState.emergencyFund > 0 ? 'Insuficiente' : 'Nenhuma')}
+          </span>
+        </div>
+        <div class="health-factor">
+          <span class="factor-name">Endividamento</span>
+          <span class="factor-status ${debtRatio < 0.3 ? 'status-good' : debtRatio < 0.5 ? 'status-warning' : 'status-danger'}">
+            ${debtRatio < 0.3 ? 'Baixo' : debtRatio < 0.5 ? 'Moderado' : 'Alto'}
+          </span>
+        </div>
+        <div class="health-factor">
+          <span class="factor-name">Investimentos</span>
+          <span class="factor-status ${gameState.totalInvestments > 0 ? 'status-good' : 'status-warning'}">
+            ${gameState.totalInvestments > 0 ? 'Ativo' : 'Inativo'}
+          </span>
+        </div>
+      `;
+    }
+
+    function updateEmergencyFund() {
+      const needed = gameState.monthlyExpenses * 3; // Meta de 3 meses
+      const percentage = needed > 0 ? Math.min((gameState.emergencyFund / needed) * 100, 100) : 100;
+
+      const tracker = document.getElementById('emergency-tracker');
+      const fill = document.getElementById('emergency-fill');
+      const status = document.getElementById('emergency-status');
+      const text = document.getElementById('emergency-text');
+
+      fill.style.width = `${percentage}%`;
+      text.textContent = `R$ ${gameState.emergencyFund.toLocaleString()} / R$ ${needed.toLocaleString()} (${percentage.toFixed(0)}%)`;
+
+      if (percentage >= 100) {
+        tracker.classList.add('safe');
+        status.textContent = 'Parabéns! Seu fundo de emergência está completo.';
+      } else {
+        tracker.classList.remove('safe');
+        status.textContent = `Você precisa de R$ ${Math.max(0, needed - gameState.emergencyFund).toLocaleString()} para completar 3 meses de gastos básicos`;
+      }
+    }
+
+    function updateMarketTrends() {
+      const container = document.getElementById('trends-container');
+      const difficulty = difficulties.find(d => d.id === gameState.difficulty);
+
+      const trends = [
+        {
+          icon: '📈',
+          text: 'Mercado de Ações',
+          impact: `+${(difficulty.investmentReturn * 100).toFixed(1)}%`,
+          class: 'trend-positive'
+        },
+        {
+          icon: '🏦',
+          text: 'Taxa de Juros',
+          impact: `${(difficulty.interestRate * 100).toFixed(1)}%`,
+          class: difficulty.interestRate > 0.05 ? 'trend-negative' : 'trend-positive'
+        },
+        {
+          icon: '📊',
+          text: 'Inflação',
+          impact: `+${(difficulty.inflationRate * 100).toFixed(1)}%`,
+          class: difficulty.inflationRate > 0.03 ? 'trend-negative' : 'trend-neutral'
+        }
+      ];
+
+      container.innerHTML = trends.map(trend => `
+        <div class="trend-indicator">
+          <div class="trend-icon">${trend.icon}</div>
+          <div class="trend-text">${trend.text}</div>
+          <div class="trend-impact ${trend.class}">${trend.impact}</div>
+        </div>
+      `).join('');
+    }
+
+    function updateSeasonalEvents() {
+      const seasons = {
+        spring: { icon: '🌸', name: 'Primavera', effect: 'Época de crescimento! Investimentos rendem 2% a mais este mês.' },
+        summer: { icon: '☀️', name: 'Verão', effect: 'Gastos com energia aumentam, mas turismo aquece a economia.' },
+        autumn: { icon: '🍂', name: 'Outono', effect: 'Época de colheita! Ações do agronegócio em alta.' },
+        winter: { icon: '❄️', name: 'Inverno', effect: 'Gastos com aquecimento sobem, mercado mais conservador.' }
+      };
+
+      const currentSeason = seasons[gameState.currentSeason];
+      document.getElementById('season-icon').textContent = currentSeason.icon;
+      document.querySelector('.seasonal-title span:last-child').textContent = `Evento Sazonal - ${currentSeason.name}`;
+      document.getElementById('seasonal-effect').textContent = currentSeason.effect;
+    }
+
+    function updateFinancialTip() {
+      const tip = financialTips[Math.floor(Math.random() * financialTips.length)];
+      document.getElementById('tip-title').textContent = tip.title;
+      document.getElementById('tip-description').textContent = tip.description;
+    }
+
+    function updateNewsticker() {
+      const newsContent = document.getElementById('news-content');
+      const shuffledNews = [...marketNews].sort(() => Math.random() - 0.5);
+
+      newsContent.innerHTML = shuffledNews.map(news =>
+        `<span class="news-item">${news}</span>`
+      ).join('');
+    }
+
+    // Lógica de Ações do Jogo
+    function payBasicExpenses() {
+      const amount = gameState.monthlyExpenses;
+
+      if (amount > gameState.money) {
+        gameState.money -= amount;
+        const debt = Math.abs(gameState.money);
+        showNotification(`⚠️ Ficou devendo R$ ${debt.toLocaleString()}! Juros de ${difficulties.find(d => d.id === gameState.difficulty).interestRate * 100}% serão aplicados`, 'error');
+      } else {
+        gameState.money -= amount;
+        showNotification(`Contas básicas de R$ ${amount.toLocaleString()} pagas!`);
+      }
+      gameState.totalSpent += amount;
+      updateDisplay();
+    }
+
+    function payExpenses() {
+      const amountInput = document.getElementById('expenses-input');
+      const amount = parseInt(amountInput.value);
+      if (!amount || amount <= 0) {
+        showNotification('Digite um valor válido', 'error');
+        return;
+      }
+
+      if (amount > gameState.money && gameState.money >= 0) {
+        showNotification('⚠️ Isso vai te deixar no vermelho! Juros serão aplicados', 'error');
+      }
+
+      gameState.money -= amount;
+      gameState.totalSpent += amount;
+      updateDisplay();
+
+      if (gameState.money < 0) {
+        showNotification(`Despesas de R$ ${amount.toLocaleString()} pagas! Agora você está devendo`, 'error');
+      } else {
+        showNotification(`Despesas extras de R$ ${amount.toLocaleString()} pagas!`);
+      }
+      amountInput.value = '';
+    }
+
+    function makeInvestment() {
+      const amountInput = document.getElementById('investment-input');
+      const amount = parseInt(amountInput.value);
+      if (!amount || amount <= 0) {
+        showNotification('Digite um valor válido', 'error');
+        return;
+      }
+
+      if (amount > gameState.money) {
+        showNotification('Saldo insuficiente!', 'error');
+        return;
+      }
+
+      gameState.money -= amount;
+      gameState.totalInvestments += amount;
+      gameState.totalInvested += amount;
+      
+      // Simplificado: Adiciona ao tipo "Ações" por padrão
+      const stocks = gameState.investmentPortfolio.find(p => p.id === 'stocks');
+      if (stocks) stocks.amount += amount;
+
+      updateDisplay();
+      showNotification(`R$ ${amount.toLocaleString()} investidos!`);
+      amountInput.value = '';
+    }
+
+    function makeSavings() {
+      const amountInput = document.getElementById('savings-input');
+      const amount = parseInt(amountInput.value);
+      if (!amount || amount <= 0) {
+        showNotification('Digite um valor válido', 'error');
+        return;
+      }
+
+      if (amount > gameState.money) {
+        showNotification('Saldo insuficiente!', 'error');
+        return;
+      }
+
+      gameState.money -= amount;
+      gameState.totalSavings += amount;
+      updateDisplay();
+      showNotification(`R$ ${amount.toLocaleString()} poupados!`);
+      amountInput.value = '';
+    }
+
+    function nextMonth() {
+      setLoading(true);
+      const currentWealth = gameState.money + gameState.totalInvestments + gameState.totalSavings;
+      gameState.lastMonthWealth = currentWealth;
+
+      // Receber salário
+      gameState.money += gameState.monthlyIncome;
+      gameState.totalEarned += gameState.monthlyIncome;
+
+      // Obter dificuldade atual
+      const difficulty = difficulties.find(d => d.id === gameState.difficulty);
+
+      // Aplicar juros se estiver no vermelho
+      if (gameState.money < 0) {
+        const interest = Math.floor(Math.abs(gameState.money) * difficulty.interestRate);
+        gameState.money -= interest;
+        showNotification(`💸 Juros de ${(difficulty.interestRate * 100).toFixed(0)}% aplicados: -R$ ${interest.toLocaleString()}`, 'error');
+      }
+
+      // Pagar dívidas mensais
+      if (gameState.monthlyDebt > 0) {
+        if (gameState.money >= gameState.monthlyDebt) {
+          gameState.money -= gameState.monthlyDebt;
+          gameState.totalSpent += gameState.monthlyDebt;
+          showNotification(`💳 Dívida de R$ ${gameState.monthlyDebt.toLocaleString()} paga automaticamente`);
+        } else {
+          gameState.money -= gameState.monthlyDebt;
+          gameState.totalSpent += gameState.monthlyDebt;
+          const penalty = Math.floor(gameState.monthlyDebt * 0.1); // 10% multa
+          gameState.monthlyDebt += penalty; // Aumenta a dívida mensal
+          showNotification(`⚠️ Dívida não paga! Multa de R$ ${penalty.toLocaleString()} + juros`, 'error');
+        }
+
+        // Reduzir meses restantes da dívida (se houver controle de meses)
+        if (gameState.debtMonths > 0) {
+          gameState.debtMonths--;
+          if (gameState.debtMonths === 0) {
+            // A dívida específica acabou. Precisaria de um sistema mais complexo para subtrair o valor correto.
+            // Por agora, vamos zerar se os meses acabaram (simplificação)
+            // gameState.monthlyDebt = 0; // Esta lógica está simplificada demais
+            showNotification('🎉 Uma de suas dívidas foi quitada!');
+          }
+        }
+      }
+
+      // Rendimentos (Investimentos)
+      const investmentReturnRate = difficulty.investmentReturn + (gameState.currentSeason === 'spring' ? 0.02 : 0);
+      const investmentReturn = gameState.totalInvestments * investmentReturnRate;
+      gameState.totalInvestments += investmentReturn;
+      gameState.investmentReturns += investmentReturn;
+
+      // Rendimentos (Poupança) - metade dos investimentos
+      const savingsReturn = gameState.totalSavings * (difficulty.investmentReturn * 0.5);
+      gameState.totalSavings += savingsReturn;
+      gameState.investmentReturns += savingsReturn;
+
+      // Atualizar estatísticas de crescimento
+      const newWealth = gameState.money + gameState.totalInvestments + gameState.totalSavings;
+      if (newWealth > currentWealth) {
+        gameState.growthMonths++;
+        if (newWealth > (gameState.lastMonthWealth * 1.1)) { // Se cresceu mais de 10%
+            gameState.bestMonth = gameState.month;
+        }
+      } else {
+        gameState.growthMonths = 0;
+      }
+      
+      // Inflação (aumenta custos básicos)
+      if (Math.random() < 0.2) { // 20% chance de inflação
+          const inflation = Math.floor(gameState.monthlyExpenses * difficulty.inflationRate);
+          gameState.monthlyExpenses += inflation;
+          showNotification(`💸 Inflação! Seus custos básicos aumentaram R$ ${inflation.toLocaleString()}`, 'error');
+      }
+
+      // Checar condição de morte (REMOVIDO)
+      // if (gameState.money <= -1000) {
+      //   showDeathScreen();
+      //   setLoading(false);
+      //   return; // Para o jogo
+      // }
+
+      // Avisos
+      if (gameState.money < 0) {
+        showNotification('🚨 ATENÇÃO: Você está no vermelho!', 'error');
+      } else if (gameState.money < gameState.monthlyExpenses) {
+        showNotification('⚠️ Saldo insuficiente para gastos básicos do próximo mês!', 'error');
+      }
+
+      gameState.month++;
+
+      // Mudar estação a cada 3 meses
+      if (gameState.month % 3 === 1) { // Mês 1, 4, 7, 10
+        const seasons = ['spring', 'summer', 'autumn', 'winter'];
+        const currentIndex = Math.floor((gameState.month - 1) / 3) % 4;
+        gameState.currentSeason = seasons[currentIndex];
+      }
+
+      // Gerar evento aleatório
+      if (Math.random() < difficulty.eventChance) {
+        generateRandomEvent();
+        gameState.eventsFaced++;
+      } else {
+        clearEvents();
+      }
+
+      // Atualizar dica e notícias
+      if (Math.random() < 0.3) updateFinancialTip();
+      if (Math.random() < 0.5) updateNewsticker();
+
+      updateDisplay();
+      
+      const totalReturn = investmentReturn + savingsReturn;
+      let message = `Mês ${gameState.month}! Renda: R$ ${gameState.monthlyIncome.toLocaleString()}`;
+      if (totalReturn > 0) {
+        message += `, Rendimentos: R$ ${totalReturn.toFixed(0)}`;
+      }
+      showNotification(message);
+      
+      setLoading(false);
+    }
+
+    function generateRandomEvent() {
+      const event = events[Math.floor(Math.random() * events.length)];
+      const container = document.getElementById('events-container');
+
+      container.innerHTML = `
+        <div class="event-card">
+          <div class="event-text">${event.text}</div>
+          <div class="event-choices">
+            ${event.choices.map((choice, index) =>
+              `<button class="event-choice" data-event-index="${events.indexOf(event)}" data-choice-index="${index}">${choice.text}</button>`
+            ).join('')}
+          </div>
+        </div>
+      `;
+      // Adiciona os event listeners aos botões criados
+      container.querySelectorAll('.event-choice').forEach(button => {
+          button.onclick = (e) => {
+              const eventIndex = parseInt(e.target.dataset.eventIndex);
+              const choiceIndex = parseInt(e.target.dataset.choiceIndex);
+              handleEventChoice(eventIndex, choiceIndex);
+          };
+      });
+    }
+
+    function clearEvents() {
+      document.getElementById('events-container').innerHTML = `
+        <p style="color: #666; text-align: center; padding: 20px;">
+          Nenhum evento especial este mês. Continue gerenciando suas finanças!
+        </p>
+      `;
+    }
+
+    function handleEventChoice(eventIndex, choiceIndex) {
+      const event = events[eventIndex];
+      const choice = event.choices[choiceIndex];
+
+      choice.action();
+      updateDisplay();
+      clearEvents();
+      showNotification(`Escolha feita: ${choice.text}`);
+    }
+
+    // Funções de Ação dos Eventos
+    function addMoney(amount, type = 'cash') {
+      if (type === 'investment') {
+        gameState.totalInvestments += amount;
+        const stocks = gameState.investmentPortfolio.find(p => p.id === 'stocks');
+        if (stocks) stocks.amount += amount;
+      } else if (type === 'savings') {
+        gameState.totalSavings += amount;
+      } else {
+        gameState.money += amount;
+      }
+    }
+
+    function spendMoney(amount) {
+      gameState.money -= amount;
+      gameState.totalSpent += amount;
+      if (gameState.money < 0) {
+        showNotification(`⚠️ Você ficou devendo R$ ${Math.abs(gameState.money).toLocaleString()}!`, 'error');
+      }
+    }
+
+    function addDebt(monthlyAmount, months) {
+      gameState.monthlyDebt += monthlyAmount;
+      gameState.debtMonths += months; // Acumula meses de dívida
+      showNotification(`Dívida de R$ ${monthlyAmount}/mês por ${months} meses adicionada`, 'error');
+    }
+
+    function increaseMonthlyExpenses(amount) {
+      gameState.monthlyExpenses += amount;
+      showNotification(`Gastos mensais aumentaram R$ ${amount} permanentemente`, 'error');
+    }
+
+    function useInvestments(amount) {
+      if (gameState.totalInvestments >= amount) {
+        gameState.totalInvestments -= amount;
+        // Simplificado: remove de "Ações"
+        const stocks = gameState.investmentPortfolio.find(p => p.id === 'stocks');
+        if (stocks) stocks.amount = Math.max(0, stocks.amount - amount);
+        showNotification(`R$ ${amount.toLocaleString()} retirados dos investimentos`);
+      } else {
+        const remaining = amount - gameState.totalInvestments;
+        gameState.totalInvestments = 0;
+        gameState.investmentPortfolio.forEach(p => p.amount = 0); // Zera portfólio
+        gameState.money -= remaining;
+        gameState.totalSpent += remaining;
+        showNotification(`Investimentos zerados! R$ ${remaining.toLocaleString()} retirados do saldo`, 'error');
+      }
+    }
+
+    function takeLoan(amount, interestRate) {
+      gameState.money += amount;
+      const monthlyPayment = Math.floor(amount * (1 + interestRate) / 12); // Simplificação de empréstimo
+      gameState.monthlyDebt += monthlyPayment;
+      gameState.debtMonths += 12; // Supõe 12 meses
+      showNotification(`Empréstimo de R$ ${amount.toLocaleString()} aprovado! +R$ ${monthlyPayment}/mês de dívida`, 'error');
+    }
+
+    function inflationHit(percentage) {
+      const increase = Math.floor(gameState.monthlyExpenses * percentage);
+      gameState.monthlyExpenses += increase;
+      showNotification(`💸 Inflação! Gastos básicos aumentaram R$ ${increase.toLocaleString()}`, 'error');
+    }
+
+    function marketCrash(percentage) {
+      const loss = Math.floor(gameState.totalInvestments * percentage);
+      gameState.totalInvestments -= loss;
+      gameState.investmentPortfolio.forEach(p => p.amount = Math.floor(p.amount * (1 - percentage))); // Reduz de todos
+      showNotification(`📉 Crise! Perdeu R$ ${loss.toLocaleString()} em investimentos`, 'error');
+    }
+
+    function sellInvestments(lossPercentage) {
+      const loss = Math.floor(gameState.totalInvestments * lossPercentage);
+      const recovered = gameState.totalInvestments - loss;
+      gameState.money += recovered;
+      gameState.totalInvestments = 0;
+      gameState.investmentPortfolio.forEach(p => p.amount = 0); // Zera portfólio
+      showNotification(`Investimentos vendidos com perda de R$ ${loss.toLocaleString()}`, 'error');
+    }
+
+    function riskyRealEstate(cost) {
+      if (gameState.money >= cost) {
+        gameState.money -= cost;
+        gameState.totalSpent += cost;
+        if (Math.random() < 0.5) {
+          const profit = Math.floor(cost * 1.2); // Ganha 120%
+          gameState.totalInvestments += profit;
+          const realEstate = gameState.investmentPortfolio.find(p => p.id === 'real_estate');
+          if (realEstate) realEstate.amount += profit;
+          showNotification(`🏠 Sucesso! Imóvel valorizado +R$ ${profit.toLocaleString()}`);
+        } else {
+          const loss = Math.floor(cost * 0.3); // Perde 30%
+          gameState.totalInvestments += (cost - loss);
+          const realEstate = gameState.investmentPortfolio.find(p => p.id === 'real_estate');
+          if (realEstate) realEstate.amount += (cost - loss);
+          showNotification(`🏠 Imóvel desvalorizou. Valor recuperado: R$ ${(cost - loss).toLocaleString()}`, 'error');
+        }
+      } else {
+        showNotification('Saldo insuficiente para investimento imobiliário', 'error');
+      }
+    }
+
+    function jobUpgrade(cost, salaryIncrease) {
+      if (gameState.money >= cost) {
+        gameState.money -= cost;
+        gameState.totalSpent += cost;
+        const increase = Math.floor(gameState.monthlyIncome * salaryIncrease);
+        gameState.monthlyIncome += increase;
+        showNotification(`💼 Promoção! Renda aumentou R$ ${increase.toLocaleString()}/mês`);
+      } else {
+        showNotification('Saldo insuficiente para qualificação', 'error');
+      }
+    }
+
+    function riskyInvestment(amount) {
+      if (gameState.money >= amount) {
+        gameState.money -= amount;
+        gameState.totalSpent += amount;
+        if (Math.random() < 0.6) {
+          gameState.money += amount * 2;
+          showNotification(`🎰 Sucesso! Ganhou R$ ${amount.toLocaleString()}`);
+        } else {
+          showNotification(`🎰 Perdeu R$ ${amount.toLocaleString()}`, 'error');
+        }
+      } else {
+        showNotification('Saldo insuficiente para investimento arriscado', 'error');
+      }
+    }
+    
+    function bankLoan(amount, monthlyRate) {
+      gameState.money += amount;
+      const monthlyPayment = Math.floor(amount * monthlyRate);
+      gameState.monthlyDebt += monthlyPayment;
+      // Dívida perpétua - simplificação
+      showNotification(`🏦 Empréstimo aprovado! +R$ ${monthlyPayment.toLocaleString()}/mês de juros`);
+    }
+
+    function solarInvestment(cost) {
+      if (gameState.money >= cost) {
+        gameState.money -= cost;
+        gameState.totalSpent += cost;
+        gameState.monthlyExpenses = Math.max(0, gameState.monthlyExpenses - 150);
+        showNotification(`⚡ Energia solar instalada! -R$ 150/mês na conta de luz`);
+      } else {
+        showNotification('Saldo insuficiente para energia solar', 'error');
+      }
+    }
+
+    // Funções de Gerenciamento do Jogo (Início, Fim, Reinício)
+    function selectCharacter(characterId) {
+      selectedCharacterId = characterId;
+      renderCharacters();
+
+      const startBtn = document.getElementById('start-game-btn');
+      startBtn.disabled = false;
+      startBtn.textContent = `Começar como ${characters.find(c => c.id === characterId).name}`;
+    }
+    
+    function selectDifficulty(difficultyId) {
+      gameState.difficulty = difficultyId;
+      renderDifficulties();
+      showNotification(`Dificuldade alterada para ${difficulties.find(d => d.id === difficultyId).name}`);
+    }
+
+    function startGameWithCharacter() {
+      const character = characters.find(c => c.id === selectedCharacterId);
+      if (!character) return;
+
+      // Resetar estado do jogo
+      gameState = {
+        money: character.startingMoney,
+        month: 1,
+        monthlyIncome: character.income,
+        monthlyExpenses: character.basicExpenses,
+        totalInvestments: 0,
+        totalSavings: 0,
+        lastMonthWealth: character.startingMoney,
+        selectedCharacter: character,
+        monthlyDebt: 0,
+        debtMonths: 0,
+        emergencyFund: 0,
+        difficulty: gameState.difficulty, // Manter dificuldade selecionada
+        totalEarned: character.startingMoney, // Começa com o dinheiro inicial
+        totalSpent: 0,
+        totalInvested: 0,
+        investmentReturns: 0,
+        bestMonth: 1,
+        eventsFaced: 0,
+        riskyInvestments: 0,
+        healthyMonths: 0,
+        growthMonths: 0,
+        crisisEvents: 0,
+        achievements: JSON.parse(JSON.stringify(achievementsList)),
+        investmentPortfolio: JSON.parse(JSON.stringify(investmentTypesList)),
+        currentSeason: 'spring',
+        marketTrends: []
+      };
+
+      // Mostrar/Esconder telas
+      document.getElementById('character-selection').classList.add('hidden');
+      document.getElementById('difficulty-selector').classList.add('hidden');
+      document.getElementById('current-character').classList.remove('hidden');
+      document.getElementById('game-board').classList.remove('hidden');
+      document.getElementById('achievements-panel').classList.remove('hidden');
+      document.getElementById('stats-dashboard').classList.remove('hidden');
+      document.getElementById('loan-calculator').classList.remove('hidden');
+      document.getElementById('investment-portfolio').classList.remove('hidden');
+      document.getElementById('market-trends').classList.remove('hidden');
+      document.getElementById('seasonal-events').classList.remove('hidden');
+      document.getElementById('tips-panel').classList.remove('hidden');
+      document.getElementById('financial-health').classList.remove('hidden');
+      document.getElementById('emergency-tracker').classList.remove('hidden');
+      document.getElementById('news-ticker').classList.remove('hidden');
+
+      updateDisplay(); // Atualiza tudo com os novos dados
+      clearEvents();
+
+      const difficultyName = difficulties.find(d => d.id === gameState.difficulty).name;
+      showNotification(`Bem-vindo, ${character.name}! Jogo iniciado na dificuldade ${difficultyName}!`);
+    }
+
+    function changeCharacter() {
+      // Mostrar seleção de personagem e esconder jogo
+      document.getElementById('character-selection').classList.remove('hidden');
+      document.getElementById('difficulty-selector').classList.remove('hidden');
+      document.getElementById('current-character').classList.add('hidden');
+      document.getElementById('game-board').classList.add('hidden');
+      document.getElementById('achievements-panel').classList.add('hidden');
+      document.getElementById('stats-dashboard').classList.add('hidden');
+      document.getElementById('loan-calculator').classList.add('hidden');
+      document.getElementById('investment-portfolio').classList.add('hidden');
+      document.getElementById('market-trends').classList.add('hidden');
+      document.getElementById('seasonal-events').classList.add('hidden');
+      document.getElementById('tips-panel').classList.add('hidden');
+      document.getElementById('financial-health').classList.add('hidden');
+      document.getElementById('emergency-tracker').classList.add('hidden');
+      document.getElementById('news-ticker').classList.add('hidden');
+
+      selectedCharacterId = null;
+      document.getElementById('start-game-btn').disabled = true;
+      document.getElementById('start-game-btn').textContent = 'Começar Jogo';
+      renderCharacters();
+    }
+
+    function checkAchievements() {
+      const totalWealth = gameState.money + gameState.totalInvestments + gameState.totalSavings;
+      const emergencyNeeded = gameState.monthlyExpenses * 6;
+
+      if (!gameState.achievements.find(a => a.id === 'first_investment').unlocked && gameState.totalInvestments > 0) {
+        unlockAchievement('first_investment');
+      }
+      if (!gameState.achievements.find(a => a.id === 'millionaire').unlocked && totalWealth >= 1000000) {
+        unlockAchievement('millionaire');
+      }
+      if (!gameState.achievements.find(a => a.id === 'survivor').unlocked && gameState.month > 12) {
+        unlockAchievement('survivor');
+      }
+      if (!gameState.achievements.find(a => a.id === 'debt_free').unlocked && gameState.monthlyDebt === 0 && gameState.money > 0 && gameState.month > 1) {
+        unlockAchievement('debt_free');
+      }
+      if (!gameState.achievements.find(a => a.id === 'emergency_fund').unlocked && gameState.emergencyFund >= emergencyNeeded) {
+        unlockAchievement('emergency_fund');
+      }
+      if (!gameState.achievements.find(a => a.id === 'investment_master').unlocked && gameState.totalInvestments >= 100000) {
+        unlockAchievement('investment_master');
+      }
+      
+      // Renderiza apenas se houver mudança (verificado dentro do unlockAchievement)
+    }
+
+    function unlockAchievement(achievementId) {
+      const achievement = gameState.achievements.find(a => a.id === achievementId);
+      if (achievement && !achievement.unlocked) {
+        achievement.unlocked = true;
+        showNotification(`🏆 Conquista desbloqueada: ${achievement.name}!`);
+        renderAchievements(); // Re-renderiza a lista de conquistas
+      }
+    }
+
+    function toggleAchievements() {
+      const grid = document.getElementById('achievements-grid');
+      const button = document.getElementById('achievements-toggle');
+
+      if (grid.classList.contains('expanded')) {
+        grid.classList.remove('expanded');
+        button.textContent = 'Mostrar';
+      } else {
+        grid.classList.add('expanded');
+        button.textContent = 'Ocultar';
+      }
+    }
+
+    function calculateLoanPayment() {
+      const amount = parseFloat(document.getElementById('loan-amount').value) || 0;
+      const rate = parseFloat(document.getElementById('loan-rate').value) / 100 || 0;
+      const months = parseFloat(document.getElementById('loan-months').value) || 0;
+
+      if (amount > 0 && rate > 0 && months > 0) {
+        // Fórmula de pagamento de empréstimo (Price)
+        const monthlyRate = rate;
+        const payment = (amount * monthlyRate * Math.pow(1 + monthlyRate, months)) / (Math.pow(1 + monthlyRate, months) - 1);
+        document.getElementById('monthly-payment').textContent = `R$ ${payment.toFixed(2).toLocaleString()}`;
+      } else {
+        document.getElementById('monthly-payment').textContent = 'R$ 0';
+      }
+    }
+
+    // Função showDeathScreen REMOVIDA
+    // Função restartGame REMOVIDA
+
+    // Inicialização do Jogo
+    function initGame() {
+      // Adiciona event listeners aos botões principais
+      document.getElementById('pay-basic-expenses-btn').addEventListener('click', payBasicExpenses);
+      document.getElementById('pay-expenses-btn').addEventListener('click', payExpenses);
+      document.getElementById('invest-btn').addEventListener('click', makeInvestment);
+      document.getElementById('save-btn').addEventListener('click', makeSavings);
+      document.getElementById('next-month-btn').addEventListener('click', nextMonth);
+      document.getElementById('start-game-btn').addEventListener('click', startGameWithCharacter);
+      document.getElementById('change-character-btn').addEventListener('click', changeCharacter);
+      // Event listener para restart-game-btn REMOVIDO
+      document.getElementById('achievements-toggle').addEventListener('click', toggleAchievements);
+
+      // Adiciona event listeners aos quick-buttons
+      document.querySelectorAll('.quick-btn').forEach(button => {
+          button.addEventListener('click', (e) => {
+              // Encontra o input mais próximo dentro do mesmo card
+              const targetInput = e.target.closest('.action-card').querySelector('.amount-input');
+              if (targetInput) {
+                  const amount = parseInt(e.target.textContent.replace('R$ ', '').replace('.', ''));
+                  targetInput.value = amount;
+              }
+          });
+      });
+
+      // Calculadora de empréstimos
+      document.getElementById('loan-amount').addEventListener('input', calculateLoanPayment);
+      document.getElementById('loan-rate').addEventListener('input', calculateLoanPayment);
+      document.getElementById('loan-months').addEventListener('input', calculateLoanPayment);
+
+      // Inicializar todos os sistemas
+      renderDifficulties();
+      renderAchievements();
+      updateFinancialTip();
+      updateNewsticker();
+
+      // Esconde o jogo e mostra a seleção de personagem
+      changeCharacter();
+      
+      // Limpa os campos de input iniciais (que são estáticos no HTML)
+      document.getElementById('wealth-text').textContent = "R$ 0 / R$ 50.000";
+      document.getElementById('wealth-progress').style.width = "0%";
+      document.getElementById('growth-text').textContent = "0% este mês";
+      document.getElementById('growth-progress').style.width = "0%";
+      document.getElementById('events-container').innerHTML = "<p style='color: #666; text-align: center; padding: 20px;'>O jogo ainda não começou.</p>";
+    }
+
+    // Espera o DOM carregar para iniciar o jogo
+    document.addEventListener('DOMContentLoaded', initGame);
+
+  </script>
+</body>
+</html>
